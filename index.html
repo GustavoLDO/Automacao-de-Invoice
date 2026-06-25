@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>InvoiceGen | Financeiro</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-soft: #f9fafb;
+      --text: #111827;
+      --muted: #667085;
+      --border: #d9e0ea;
+      --primary: #174ea6;
+      --primary-hover: #123f86;
+      --primary-soft: #e8f0fe;
+      --success: #067647;
+      --success-bg: #ecfdf3;
+      --warning: #b54708;
+      --warning-bg: #fffaeb;
+      --error: #b42318;
+      --error-bg: #fef3f2;
+      --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 14px 34px rgba(16, 24, 40, .08);
+      --font: Arial, Helvetica, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .page {
+      min-height: 100vh;
+      padding: 32px;
+    }
+
+    .shell {
+      width: min(1080px, 100%);
+      margin: 0 auto;
+    }
+
+    .header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 22px;
+    }
+
+    .eyebrow {
+      margin-bottom: 8px;
+      color: #1f3b63;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .title {
+      margin: 0;
+      color: var(--text);
+      font-size: 34px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .subtitle {
+      max-width: 680px;
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .version {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: #1f3b63;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, .04);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .main-panel {
+      padding: 30px;
+    }
+
+    .section-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      color: #174ea6;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .section-label svg,
+    .status-line svg,
+    .button-icon svg,
+    .alert svg {
+      width: 16px;
+      height: 16px;
+      flex: 0 0 auto;
+    }
+
+    .form-title {
+      margin: 0 0 8px;
+      font-size: 24px;
+      line-height: 1.25;
+    }
+
+    .form-copy {
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .field-label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    .input-icon {
+      position: absolute;
+      top: 50%;
+      left: 14px;
+      width: 18px;
+      height: 18px;
+      color: #667085;
+      transform: translateY(-50%);
+    }
+
+    input[type="url"] {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 14px 12px 42px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+      transition: border-color .15s, box-shadow .15s;
+    }
+
+    input[type="url"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(23, 78, 166, .14);
+    }
+
+    input[type="url"]:disabled {
+      background: var(--surface-soft);
+      color: var(--muted);
+    }
+
+    .primary {
+      min-height: 48px;
+      padding: 0 20px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: background .15s, transform .05s;
+    }
+
+    .primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .primary:active:not(:disabled) { transform: translateY(1px); }
+    .primary:disabled { cursor: not-allowed; opacity: .65; }
+
+    .secondary {
+      min-height: 44px;
+      margin-top: 18px;
+      padding: 0 18px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: #1f3b63;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      transition: background .15s;
+    }
+    .secondary:hover:not(:disabled) { background: var(--primary-soft); }
+    .secondary:disabled { cursor: not-allowed; opacity: .6; }
+
+    .hint {
+      margin-top: 9px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, .35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .side-panel {
+      padding: 22px;
+    }
+
+    .side-title {
+      margin: 0 0 14px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #1f2937;
+    }
+
+    .status-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .status-line {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 12px;
+      border: 1px solid #e5eaf1;
+      border-radius: 8px;
+      background: var(--surface-soft);
+      color: #344054;
+      font-size: 13px;
+    }
+
+    .status-line strong {
+      display: block;
+      margin-bottom: 2px;
+      color: #111827;
+      font-size: 13px;
+    }
+
+    .session {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      word-break: break-word;
+    }
+
+    .session strong {
+      display: block;
+      margin-top: 4px;
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .alert {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 8px;
+      display: flex;
+      gap: 11px;
+      align-items: flex-start;
+      font-size: 14px;
+    }
+
+    .alert-title {
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    .alert-body {
+      font-size: 13px;
+    }
+
+    .alert-body a {
+      color: inherit;
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    .alert-success {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .alert-warning {
+      background: var(--warning-bg);
+      color: var(--warning);
+    }
+
+    .alert-error {
+      background: var(--error-bg);
+      color: var(--error);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .stat {
+      padding: 11px 10px;
+      border: 1px solid rgba(255, 255, 255, .6);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .56);
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .stat-label {
+      margin-top: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 860px) {
+      .page { padding: 22px; }
+      .header { display: block; }
+      .version { margin-top: 16px; }
+      .grid { grid-template-columns: 1fr; }
+      .input-row { grid-template-columns: 1fr; }
+      .primary { width: 100%; }
+    }
+
+    @media (max-width: 520px) {
+      .page { padding: 16px; }
+      .title { font-size: 28px; }
+      .main-panel,
+      .side-panel { padding: 20px; }
+      .stats { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="shell">
+      <header class="header">
+        <div>
+          <div class="eyebrow">Financeiro</div>
+          <h1 class="title">InvoiceGen</h1>
+          <p class="subtitle">Gere invoices em PDF a partir da folha de pagamento aprovada e mantenha o registro da execução na planilha de controle.</p>
+        </div>
+        <div class="version"><?= getAppVersion_() ?></div>
+      </header>
+
+      <div class="grid">
+        <section class="panel main-panel">
+          <div class="section-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+            </svg>
+            Geracao de invoice
+          </div>
+
+          <h2 class="form-title">Cole o link da folha</h2>
+          <p class="form-copy">Use um link do Google Drive ou Google Sheets. O processamento pode levar alguns segundos, dependendo do tamanho da folha.</p>
+
+          <form id="form">
+            <label class="field-label" for="link">Link do arquivo de origem</label>
+            <div class="input-row">
+              <div class="input-wrap">
+                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                </svg>
+                <input id="link" name="link" type="url" placeholder="https://docs.google.com/spreadsheets/d/..." required autofocus>
+              </div>
+              <button class="primary" type="submit" id="submitBtn">
+                <span class="button-icon" id="btnIcon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14"/>
+                    <path d="m12 5 7 7-7 7"/>
+                  </svg>
+                </span>
+                <span id="btnText">Gerar invoice</span>
+              </button>
+            </div>
+            <div class="hint">Cole a URL completa do arquivo. Exemplo: docs.google.com/spreadsheets ou drive.google.com/file.</div>
+          </form>
+
+          <div id="result"></div>
+
+          <button class="secondary" type="button" id="sendBtn">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/>
+            </svg>
+            <span id="sendBtnText">Enviar invoices por email</span>
+          </button>
+          <div class="hint">Envia o PDF de cada invoice "Gerado" ainda nao enviada para o e-mail do prestador.</div>
+        </section>
+
+        <aside class="panel side-panel">
+          <h2 class="side-title">Controle da execucao</h2>
+          <div class="status-list">
+            <div class="status-line">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#174ea6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+              <div><strong>Acesso restrito</strong>Conta corporativa validada pelo Apps Script.</div>
+            </div>
+            <div class="status-line">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#174ea6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <div><strong>PDFs no Drive</strong>Arquivos gerados na pasta configurada.</div>
+            </div>
+            <div class="status-line">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#174ea6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 3v18h18"/>
+                <path d="m19 9-5 5-4-4-3 3"/>
+              </svg>
+              <div><strong>Auditoria</strong>Resultado registrado na aba de controle.</div>
+            </div>
+          </div>
+
+          <div class="session">
+            Sessao atual
+            <strong><?= getCurrentUserEmail() ?></strong>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      var form = document.getElementById('form');
+      var input = document.getElementById('link');
+      var btn = document.getElementById('submitBtn');
+      var btnIcon = document.getElementById('btnIcon');
+      var btnText = document.getElementById('btnText');
+      var resultBox = document.getElementById('result');
+
+      function setLoading(loading) {
+        btn.disabled = loading;
+        input.disabled = loading;
+        if (loading) {
+          btnIcon.innerHTML = '<span class="spinner"></span>';
+          btnText.textContent = 'Gerando...';
+          return;
+        }
+        btnIcon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
+        btnText.textContent = 'Gerar invoice';
+      }
+
+      function escapeHtml(text) {
+        return String(text == null ? '' : text)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      function renderSuccess(payload) {
+        var statusClass = payload.failed > 0 ? 'alert-warning' : 'alert-success';
+        var statusTitle = payload.failed > 0 ? 'Invoices geradas com avisos' : 'Invoices geradas com sucesso';
+        var inputName = escapeHtml(payload.input_file_name || 'Arquivo processado');
+
+        var html = '' +
+          '<div class="alert ' + statusClass + '">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' +
+              '<polyline points="20 6 9 17 4 12"/>' +
+            '</svg>' +
+            '<div>' +
+              '<div class="alert-title">' + statusTitle + '</div>' +
+              '<div class="alert-body">' +
+                'Origem: <strong>' + inputName + '</strong><br>' +
+                '<a href="' + escapeHtml(payload.output_folder_url) + '" target="_blank" rel="noopener">Abrir pasta no Drive</a>' +
+                ' &middot; ' +
+                '<a href="' + escapeHtml(payload.control_sheet_url) + '" target="_blank" rel="noopener">Ver aba de controle</a>' +
+              '</div>' +
+              '<div class="stats">' +
+                '<div class="stat"><div class="stat-value">' + Number(payload.generated || 0) + '</div><div class="stat-label">Geradas</div></div>' +
+                '<div class="stat"><div class="stat-value">' + Number(payload.failed || 0) + '</div><div class="stat-label">Erros</div></div>' +
+                '<div class="stat"><div class="stat-value">' + Number(payload.skipped || 0) + '</div><div class="stat-label">Ignoradas</div></div>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+
+        if (payload.errors && payload.errors.length) {
+          html += '<div class="alert alert-error">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' +
+              '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>' +
+            '</svg>' +
+            '<div>' +
+              '<div class="alert-title">Linhas com erro</div>' +
+              '<div class="alert-body">' +
+                payload.errors.slice(0, 8).map(function (e) {
+                  return 'Linha ' + escapeHtml(e.row) + ': ' + escapeHtml(e.message);
+                }).join('<br>') +
+                (payload.errors.length > 8 ? '<br><em>Consulte a aba de controle para ver os demais erros.</em>' : '') +
+              '</div>' +
+            '</div>' +
+          '</div>';
+        }
+
+        resultBox.innerHTML = html;
+      }
+
+      function renderError(message) {
+        resultBox.innerHTML = '' +
+          '<div class="alert alert-error">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' +
+              '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>' +
+            '</svg>' +
+            '<div>' +
+              '<div class="alert-title">Nao foi possivel gerar</div>' +
+              '<div class="alert-body">' + escapeHtml(message) + '</div>' +
+            '</div>' +
+          '</div>';
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        resultBox.innerHTML = '';
+
+        var link = input.value.trim();
+        if (!/^https?:\/\/(drive\.google\.com|docs\.google\.com)/i.test(link)) {
+          renderError('Link invalido. Cole uma URL drive.google.com ou docs.google.com.');
+          return;
+        }
+
+        setLoading(true);
+
+        google.script.run
+          .withSuccessHandler(function (payload) {
+            setLoading(false);
+            renderSuccess(payload);
+          })
+          .withFailureHandler(function (err) {
+            setLoading(false);
+            renderError((err && err.message) || 'Falha ao processar.');
+          })
+          .generateInvoiceFromLink(link);
+      });
+
+      var sendBtn = document.getElementById('sendBtn');
+      var sendBtnText = document.getElementById('sendBtnText');
+
+      sendBtn.addEventListener('click', function () {
+        if (!confirm('Enviar por e-mail o PDF de cada invoice "Gerado" ainda nao enviada para o prestador?')) return;
+        resultBox.innerHTML = '';
+        sendBtn.disabled = true;
+        sendBtnText.textContent = 'Enviando...';
+
+        google.script.run
+          .withSuccessHandler(function (res) {
+            sendBtn.disabled = false;
+            sendBtnText.textContent = 'Enviar invoices por email';
+            var cls = (res && res.failed > 0) ? 'alert-warning' : 'alert-success';
+            resultBox.innerHTML = '<div class="alert ' + cls + '">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' +
+              '<div><div class="alert-title">Envio concluido</div>' +
+              '<div class="alert-body">Enviados: <strong>' + Number(res && res.sent || 0) + '</strong>' +
+              ' &middot; Erros: <strong>' + Number(res && res.failed || 0) + '</strong>' +
+              ' &middot; Ignorados: <strong>' + Number(res && res.skipped || 0) + '</strong></div></div></div>';
+          })
+          .withFailureHandler(function (err) {
+            sendBtn.disabled = false;
+            sendBtnText.textContent = 'Enviar invoices por email';
+            renderError((err && err.message) || 'Falha ao enviar.');
+          })
+          .sendInvoicesByEmail_web();
+      });
+    })();
+  </script>
+</body>
+</html>
