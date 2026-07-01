@@ -744,10 +744,27 @@ function getErrorMessage_(err) {
   return err && err.message ? err.message : String(err);
 }
 
+/**
+ * Converte valor para Date. Se ja eh Date, retorna.
+ * Se eh string ou numero, tenta converter. Retorna null se falhar.
+ */
+function parseDate_(value) {
+  if (value instanceof Date) return value;
+  if (!value) return new Date(0); // data minima para comparacao
+  
+  try {
+    const d = new Date(value);
+    return isNaN(d.getTime()) ? new Date(0) : d;
+  } catch (e) {
+    return new Date(0);
+  }
+}
+
 /* ============================================================================
  * Envio de invoices por e-mail (core + menu)
  * ----------------------------------------------------------------------------
- * Envia o PDF de cada linha 'Gerado' (ainda nao enviada) para provider_email.
+ * Envia o PDF do invoice mais recente de cada prestador (provider_email).
+ * Agrupa por prestador e seleciona apenas o invoice mais recente (generated_at).
  * Idempotente: pula linhas com email_sent='Sim'. Marca status='Enviado'.
  * Acionado pelo menu (usuario autenticado) ou pelo Web App (webapp.gs ->
  * sendInvoicesByEmail_web, que exige enforceAccess_ antes de chamar este core).
@@ -757,7 +774,7 @@ function sendInvoicesByEmail_menu() {
   const ui = SpreadsheetApp.getUi();
   const confirm = ui.alert(
     'Enviar invoices por e-mail',
-    'Isto envia o PDF de cada linha "Gerado" ainda nao enviada para o e-mail do prestador. Continuar?',
+    'Isto envia apenas o invoice MAIS RECENTE de cada prestador que ainda nao foi enviado. Continuar?',
     ui.ButtonSet.YES_NO
   );
   if (confirm !== ui.Button.YES) return;
@@ -779,24 +796,61 @@ function sendInvoicesByEmail_core_(options) {
   const idx = {};
   headers.forEach((h, i) => idx[normalizeKey_(h)] = i);
 
-  const required = ['status', 'pdf_url', 'provider_email', 'invoice_number', 'email_sent', 'error_message'];
+  const required = ['status', 'pdf_url', 'provider_email', 'invoice_number', 'email_sent', 'error_message', 'generated_at', 'provider_name'];
   required.forEach((k) => { if (idx[k] == null) throw new Error(`Coluna ausente na aba controle: ${k}`); });
 
   const values = controlSheet.getRange(2, 1, lastRow - 1, controlSheet.getLastColumn()).getValues();
-  let sent = 0, failed = 0, skipped = 0;
 
+  // Agrupa invoices por provider_email e seleciona apenas o mais recente
+  const groupedByProvider = {};
   for (let i = 0; i < values.length; i++) {
     const row = values[i];
-    const rowNumber = i + 2;
     const status = String(row[idx.status] || '').trim();
+    const toEmail = String(row[idx.provider_email] || '').trim();
     const alreadySent = isYes_(row[idx.email_sent]);
 
-    if (status !== APP.status.generated || alreadySent) { skipped++; continue; }
+    // Pula linhas que nao sao "Gerado" ou ja foram enviadas
+    if (status !== APP.status.generated || alreadySent || !toEmail) {
+      continue;
+    }
+
+    if (!groupedByProvider[toEmail]) {
+      groupedByProvider[toEmail] = [];
+    }
+    
+    groupedByProvider[toEmail].push({
+      rowIndex: i,
+      rowNumber: i + 2,
+      row: row,
+      generatedAt: parseDate_(row[idx.generated_at])
+    });
+  }
+
+  // Para cada provider, seleciona apenas o invoice mais recente
+  const invoicesToSend = [];
+  for (const toEmail in groupedByProvider) {
+    const invoices = groupedByProvider[toEmail];
+    // Ordena por data gerada (decrescente) e pega o primeiro (mais recente)
+    invoices.sort((a, b) => b.generatedAt - a.generatedAt);
+    invoicesToSend.push(invoices[0]);
+  }
+
+  let sent = 0, failed = 0, skipped = 0;
+
+  // Recalcula skipped: todas as outras linhas
+  skipped = values.length - invoicesToSend.length;
+
+  // Envia email apenas para o invoice mais recente de cada provider
+  for (let j = 0; j < invoicesToSend.length; j++) {
+    const item = invoicesToSend[j];
+    const row = item.row;
+    const rowNumber = item.rowNumber;
 
     const pdfUrl = String(row[idx.pdf_url] || '').trim();
     const toEmail = String(row[idx.provider_email] || '').trim();
-    if (!pdfUrl || !toEmail) {
-      controlSheet.getRange(rowNumber, idx.error_message + 1).setValue(!pdfUrl ? 'PDF ausente' : 'Email do provider ausente');
+    
+    if (!pdfUrl) {
+      controlSheet.getRange(rowNumber, idx.error_message + 1).setValue('PDF ausente');
       failed++;
       continue;
     }
@@ -805,10 +859,12 @@ function sendInvoicesByEmail_core_(options) {
       const fileId = extractDriveId_(pdfUrl);
       const pdfBlob = DriveApp.getFileById(fileId).getBlob();
       const invoiceNumber = String(row[idx.invoice_number] || '');
+      const providerName = String(row[idx.provider_name] || 'Fornecedor');
+      
       MailApp.sendEmail({
         to: toEmail,
         subject: `Invoice ${invoiceNumber}`,
-        body: `Ola,\n\nSegue em anexo a invoice ${invoiceNumber}.\n\nAtenciosamente.`,
+        body: `Ola ${providerName},\n\nSegue em anexo a invoice ${invoiceNumber}.\n\nAtenciosamente.`,
         attachments: [pdfBlob]
       });
       controlSheet.getRange(rowNumber, idx.email_sent + 1).setValue('Sim');

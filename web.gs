@@ -12,7 +12,7 @@
  *                retorna JSON com estatisticas + link da pasta de output.
  *
  * Configuracao (Script Properties — Apps Script > Project Settings > Script Properties):
- * - ALLOWED_DOMAIN     (obrigatorio)   Ex: superinfoproducts.com
+ * - ALLOWED_DOMAIN     (obrigatorio)   Ex: seudominio.com
  * - ALLOWED_EMAILS     (opcional)      CSV de emails que tambem podem acessar fora do dominio (deixe vazio para nao usar).
  * - APP_VERSION        (opcional)      String exibida no badge da UI. Padrao "v1.0".
  *
