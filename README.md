@@ -58,11 +58,11 @@ O sistema **Automação de Invoice v2** automatiza o processo de geração, vali
 ┌─────────────────────────────────────────────────────────────┐
 │ code.gs: Núcleo de Processamento                            │
 ├─────────────────────────────────────────────────────────────┤
-│ • Validação de config e templates                          │
-│ • Leitura e mapeamento de dados                            │
-│ • Construção de records canônicos                          │
-│ • Clonagem e população do template Google Docs            │
-│ • Geração de PDF e upload para Drive                       │
+│ • Validação de config e templates                           │
+│ • Leitura e mapeamento de dados                             │
+│ • Construção de records canônicos                           │
+│ • Clonagem e população do template Google Docs              │
+│ • Geração de PDF e upload para Drive                        │
 │ • Registro em aba controle                                  │
 │ • Envio por email                                           │
 └─────────────────────────────────────────────────────────────┘
